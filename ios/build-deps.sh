@@ -9,7 +9,7 @@ JOBS="$(sysctl -n hw.ncpu)"
 HOST=aarch64-apple-darwin
 MINVER=15.0
 SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
-CC_IOS="$(xcrun --sdk iphoneos -f clang)"
+CC_IOS="xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=$MINVER"
 IOS_CFLAGS="-arch arm64 -isysroot $SDK -miphoneos-version-min=$MINVER -O2 -I$PREFIX/include"
 IOS_LDFLAGS="-arch arm64 -isysroot $SDK -miphoneos-version-min=$MINVER -L$PREFIX/lib"
 
