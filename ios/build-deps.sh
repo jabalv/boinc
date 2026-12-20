@@ -43,7 +43,7 @@ fetch https://curl.se/download/curl-8.21.0.tar.gz
         --without-libpsl --without-libidn2 --without-nghttp2 --without-brotli \
         --without-zstd --without-ngtcp2 --without-nghttp3 --without-quiche \
         --disable-ldap --disable-ldaps --disable-manual
-    make -j"$JOBS"
+    make -j"$JOBS" || { grep -n -B3 -A10 -E "prototyped|socket" config.log | tail -150; exit 1; }
     make install
 )
 
