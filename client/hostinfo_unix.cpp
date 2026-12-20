@@ -1376,10 +1376,14 @@ int get_network_usage_totals(
 
 // Is this a dual GPU MacBook with automatic GPU switching?
 bool isDualGPUMacBook() {
+#if TARGET_OS_IPHONE
+    return false;
+#else
     io_service_t service = IO_OBJECT_NULL;
 
     service = IOServiceGetMatchingService(kIOMasterPortDefault, IOServiceMatching("AppleGraphicsControl"));
     return (service != IO_OBJECT_NULL);
+#endif
 }
 
 #endif  // __APPLE__
@@ -2224,6 +2228,10 @@ int get_system_uptime() {
 // faster than the previous method, which called IOHIDGetParameter().
 //
 long HOST_INFO::user_idle_time(bool /*check_all_logins*/) {
+#if TARGET_OS_IPHONE
+    // the iphoneos SDK has no HIDSystem or CGEventSource idle API
+    return USER_IDLE_TIME_INF;
+#else
     static bool     error_posted = false;
     int64_t         idleNanoSeconds;
     double          idleTime = 0;
@@ -2263,6 +2271,7 @@ long HOST_INFO::user_idle_time(bool /*check_all_logins*/) {
     }
 
     return (long)idleTime;
+#endif
 }
 
 #else  // ! __APPLE__
