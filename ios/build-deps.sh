@@ -20,7 +20,8 @@ fetch() {
 fetch https://github.com/openssl/openssl/releases/download/openssl-4.0.2/openssl-4.0.2.tar.gz
 (
     cd "$WORK/openssl-4.0.2"
-    ./Configure ios64-xcrun no-shared no-tests --prefix="$PREFIX" --openssldir="$PREFIX/ssl"
+    ./Configure ios64-xcrun no-shared no-tests --prefix="$PREFIX" --openssldir="$PREFIX/ssl" \
+        -miphoneos-version-min="$MINVER"
     make -j"$JOBS" build_libs
     make install_dev
 )

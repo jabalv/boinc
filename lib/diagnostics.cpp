@@ -39,6 +39,7 @@
 #include "boinc_stdio.h"
 
 #ifdef __APPLE__
+#include <TargetConditionals.h>
 #include "mac_backtrace.h"
 #endif
 
@@ -818,7 +819,7 @@ void boinc_catch_signal(int signal) {
     if (retval) {}
 #endif
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !TARGET_OS_IPHONE
     PrintBacktrace();
 #endif
 
