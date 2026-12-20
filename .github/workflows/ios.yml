@@ -1,0 +1,51 @@
+# Experimental: cross-compile for iOS (arm64).
+# Fork-only experiment; not part of upstream BOINC CI.
+name: ios
+
+on:
+  push:
+    branches: ['claude/**', 'ios/**']
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+jobs:
+  hello:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ios
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Build hello for iphoneos arm64
+        run: |
+          mkdir -p out
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 \
+            -O2 -o out/hello ios/hello.c
+      - name: Sign with ldid (fake signature, needed for custom code on iOS)
+        run: |
+          brew install ldid
+          ldid -S out/hello
+          file out/hello
+          otool -l out/hello | grep -A4 LC_BUILD_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hello-ios-arm64
+          path: out/hello
+
+  deps:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ios
+      - name: Build OpenSSL, c-ares and curl for iphoneos arm64
+        run: bash ios/build-deps.sh "$GITHUB_WORKSPACE/ios-prefix"
+      - name: Package
+        run: tar -C ios-prefix -czf ios-deps-arm64.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-deps-arm64
+          path: ios-deps-arm64.tar.gz
