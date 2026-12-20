@@ -224,9 +224,12 @@ extern bool can_run_on_this_CPU(char* exec_path);
 extern "C" {
 #endif
 
+#include <TargetConditionals.h>
+#if !TARGET_OS_IPHONE
 #include <IOKit/hidsystem/IOHIDLib.h>
 #include <IOKit/hidsystem/IOHIDParameter.h>
 #include <IOKit/hidsystem/event_status_driver.h>
+#endif
 
 extern bool isDualGPUMacBook();
 

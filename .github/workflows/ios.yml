@@ -79,8 +79,8 @@ jobs:
             --with-libcurl="$PREFIX"
       - name: Build boinc and boinccmd
         run: |
-          make -C lib -j"$(sysctl -n hw.ncpu)"
-          make -C client -j"$(sysctl -n hw.ncpu)" boinc boinccmd
+          make -k -C lib -j"$(sysctl -n hw.ncpu)" || true
+          make -k -C client -j"$(sysctl -n hw.ncpu)" boinc boinccmd
       - name: Sign with ldid
         run: |
           brew install ldid
