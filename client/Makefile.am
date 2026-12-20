@@ -37,7 +37,7 @@ LIBS += $(CLIENTLIBS)
 
 bin_PROGRAMS = boinc_client boinccmd boinc
 
-if OS_DARWIN
+if OS_DARWIN_MAC
    LIBS += -framework IOKit -framework Foundation -framework ScreenSaver -framework Cocoa -framework CoreServices
    bin_PROGRAMS += switcher
 endif
@@ -121,7 +121,7 @@ boinc_client_SOURCES += hostinfo_win.cpp \
 	win/boinc_cli.rc \
 	win/res/boinc.ico
 else
-if OS_DARWIN
+if OS_DARWIN_MAC
 boinc_client_LDFLAGS += -Wl,-flat_namespace,-undefined,dynamic_lookup
 else
 boinc_client_SOURCES += hostinfo_unix.cpp

@@ -24,6 +24,7 @@
 #include <boinc_win.h>
 #include <Iphlpapi.h>
 #elif defined(__APPLE__)
+#include <TargetConditionals.h>
 #include <cstdio>
 #include <unistd.h>
 #include <fcntl.h>
@@ -78,7 +79,7 @@
 
 using std::perror;
 
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !TARGET_OS_IPHONE
 #include <CoreFoundation/CoreFoundation.h>
 
 #include <IOKit/IOKitLib.h>
@@ -172,6 +173,9 @@ int get_mac_address(char* address) {
     }
     return 0;
 
+#elif defined(__APPLE__) && TARGET_OS_IPHONE
+    // IOKit's Ethernet classes are not in the iphoneos SDK
+    return -1;
 #elif defined(__APPLE__)
     kern_return_t   kernResult = KERN_SUCCESS; // on PowerPC this is an int (4 bytes)
     /*

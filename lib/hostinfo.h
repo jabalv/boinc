@@ -229,6 +229,8 @@ extern "C" {
 #include <IOKit/hidsystem/IOHIDLib.h>
 #include <IOKit/hidsystem/IOHIDParameter.h>
 #include <IOKit/hidsystem/event_status_driver.h>
+#else
+#include <CoreFoundation/CoreFoundation.h>
 #endif
 
 extern bool isDualGPUMacBook();

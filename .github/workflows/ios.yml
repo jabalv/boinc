@@ -69,8 +69,8 @@ jobs:
         run: |
           brew install autoconf automake libtool pkg-config
           LIBTOOLIZE="$(brew --prefix)/bin/glibtoolize" ./_autosetup
-          IOS_FLAGS="-arch arm64 -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -miphoneos-version-min=15.0 -I$PREFIX/include"
-          IOS_LDFLAGS="-arch arm64 -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -miphoneos-version-min=15.0 -L$PREFIX/lib"
+          IOS_FLAGS="-arch arm64 -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -miphoneos-version-min=15.0 -I$PREFIX/include -I$GITHUB_WORKSPACE/ios/include"
+          IOS_LDFLAGS="-arch arm64 -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -miphoneos-version-min=15.0 -L$PREFIX/lib -framework IOKit -framework CoreFoundation -framework Foundation"
           PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" \
           CC="xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0" \
           CXX="xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=15.0" \
