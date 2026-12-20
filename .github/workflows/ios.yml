@@ -34,6 +34,20 @@ jobs:
         with:
           name: hello-ios-arm64
           path: out/hello
+      # Does a macOS arm64 binary (what projects ship) run on iOS, as-is or retagged?
+      - name: Build macOS arm64 variants of hello
+        run: |
+          mkdir -p mac
+          xcrun --sdk macosx clang -arch arm64 -O2 -o mac/hello-macos ios/hello.c
+          cp mac/hello-macos mac/hello-macos-ldid
+          ldid -S mac/hello-macos-ldid
+          vtool -set-build-version ios 15.0 15.0 -replace -output mac/hello-retagged mac/hello-macos
+          ldid -S mac/hello-retagged
+          for f in mac/*; do echo "$f"; otool -l "$f" | grep -A4 LC_BUILD_VERSION; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hello-macos-arm64
+          path: mac
 
   deps:
     runs-on: macos-latest
