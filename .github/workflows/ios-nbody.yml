@@ -60,6 +60,9 @@ jobs:
           git -C mw checkout "$MW_COMMIT"
       - name: Build for iphoneos arm64
         run: |
+          # system() is unavailable on iOS; make Lua's os.execute report failure instead
+          sed -i '' 's/system(luaL_optstring(L, 1, NULL))/-1/' mw/lua/src/loslib.c
+          grep -n "lua_pushinteger(L, -1)" mw/lua/src/loslib.c
           python3 -m venv venv && venv/bin/pip install -q "cmake==$CMAKE_VERSION"
           venv/bin/cmake -S mw -B build $MW_OPTS \
             -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_OSX_SYSROOT=iphoneos \
