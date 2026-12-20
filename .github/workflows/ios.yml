@@ -49,3 +49,44 @@ jobs:
         with:
           name: ios-deps-arm64
           path: ios-deps-arm64.tar.gz
+
+  client:
+    needs: deps
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-deps-arm64
+          path: deps
+      - name: Unpack dependencies
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/ios-prefix"
+          tar -xzf deps/ios-deps-arm64.tar.gz -C "$GITHUB_WORKSPACE/ios-prefix"
+      - name: Configure client for iphoneos arm64
+        env:
+          PREFIX: ${{ github.workspace }}/ios-prefix
+        run: |
+          ./_autosetup
+          IOS_FLAGS="-arch arm64 -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -miphoneos-version-min=15.0 -I$PREFIX/include"
+          IOS_LDFLAGS="-arch arm64 -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -miphoneos-version-min=15.0 -L$PREFIX/lib"
+          PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" \
+          CC="xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0" \
+          CXX="xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=15.0" \
+          CFLAGS="$IOS_FLAGS" CXXFLAGS="$IOS_FLAGS" LDFLAGS="$IOS_LDFLAGS" \
+          ./configure --host=aarch64-apple-darwin --disable-server --enable-client --disable-manager
+      - name: Build boinc and boinccmd
+        run: |
+          make -C lib -j"$(sysctl -n hw.ncpu)"
+          make -C client -j"$(sysctl -n hw.ncpu)" boinc boinccmd
+      - name: Sign with ldid
+        run: |
+          brew install ldid
+          ldid -S client/boinc client/boinccmd
+          file client/boinc client/boinccmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-boinc-arm64
+          path: |
+            client/boinc
+            client/boinccmd

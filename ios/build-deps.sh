@@ -47,5 +47,22 @@ fetch https://curl.se/download/curl-8.21.0.tar.gz
     make install
 )
 
+cmake_ios() {
+    cmake -S "$1" -B "$1/build" -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+        -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET="$MINVER" \
+        -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF "${@:2}"
+    cmake --build "$1/build" -j"$JOBS"
+    cmake --install "$1/build"
+}
+
+fetch https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz
+cmake_ios "$WORK/fmt-12.2.1" -DFMT_TEST=OFF -DFMT_DOC=OFF
+
+fetch https://libzip.org/download/libzip-1.11.4.tar.gz
+cmake_ios "$WORK/libzip-1.11.4" -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_EXAMPLES=OFF \
+    -DBUILD_DOC=OFF -DENABLE_BZIP2=OFF -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF \
+    -DENABLE_OPENSSL=OFF -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_COMMONCRYPTO=OFF
+
 rm -rf "$WORK"
 echo "dependencies installed to $PREFIX"
