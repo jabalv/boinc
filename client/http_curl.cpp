@@ -32,6 +32,9 @@
 #include <sys/socket.h>
 #endif
 #endif
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
 
 #include "base64.h"
 #include "error_numbers.h"
@@ -480,7 +483,8 @@ int HTTP_OP::libcurl_exec(
 
     // MSW now uses schannel and Mac now uses Secure Transport
     // so neither uses ca-bundle.crt
-#if (!defined(_WIN32) && !defined(__APPLE__))
+    // (the iphoneos build uses OpenSSL only, so it does need ca-bundle.crt)
+#if (!defined(_WIN32) && !defined(__APPLE__)) || (defined(__APPLE__) && TARGET_OS_IPHONE)
     // if the above is nonzero, you need the following:
     //
     if (boinc_file_exists(CA_BUNDLE_FILENAME)) {

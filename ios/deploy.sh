@@ -31,6 +31,8 @@ ssh "${SSH_OPTS[@]}" "$PHONE" "
         sudo cp /var/mobile/boinc /var/mobile/boinccmd $BIN/ &&
         sudo chmod 755 $BIN/boinc $BIN/boinccmd &&
         rm /var/mobile/boinc /var/mobile/boinccmd || exit 1
+    # the client verifies HTTPS against ca-bundle.crt in its data directory
+    [ -f ca-bundle.crt ] || cp /var/jb/etc/ssl/certs/cacert.pem ca-bundle.crt
     (nohup $BIN/boinc --dir $DATA > client.log 2>&1 &)
     sleep 10
     $BIN/boinccmd --get_state
