@@ -1,0 +1,75 @@
+# Experimental: build Milkyway@home N-Body for iOS (arm64) and a Linux ARM64
+# reference, to compare results offline before any project use.
+# Fork-only experiment; not part of upstream BOINC CI.
+name: ios-nbody
+
+on:
+  push:
+    branches: ['claude/**', 'ios/**']
+    paths: ['.github/workflows/ios-nbody.yml']
+  workflow_dispatch:
+
+env:
+  MW_REPO: https://github.com/Milkyway-at-home/milkywayathome_client.git
+  MW_COMMIT: d78c48fc9905ee309e28ae4b76ad2f6fda901ef8
+  # the project's README says CMake 4 is not supported
+  CMAKE_VERSION: 3.31.6
+  MW_OPTS: >-
+    -DCMAKE_BUILD_TYPE=Release -DNBODY_DEV_OPTIONS=ON -DNBODY_GL=OFF
+    -DBOINC_APPLICATION=OFF -DSEPARATION=OFF -DDOUBLEPREC=ON
+    -DNBODY_OPENMP=OFF -DNBODY_OPENCL=OFF
+
+jobs:
+  reference:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Fetch source
+        run: |
+          git clone "$MW_REPO" mw
+          git -C mw checkout "$MW_COMMIT"
+      - name: Build for Linux ARM64
+        run: |
+          python3 -m venv venv && venv/bin/pip install -q "cmake==$CMAKE_VERSION"
+          venv/bin/cmake -S mw -B build $MW_OPTS
+          venv/bin/cmake --build build -j"$(nproc)"
+      - name: Run developer sample
+        run: |
+          mkdir -p out
+          time build/bin/milkyway_nbody \
+            -f mw/nbody/sample_workunits/for_developers.lua \
+            -o out/output.out -z out/output.hist \
+            -n 1 -w 1 -P -e 54231651 \
+            -i 4.0 1.0 0.2 0.2 12.0 0.2 | tee out/stdout.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nbody-reference-linux-arm64
+          path: out
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - name: Fetch source
+        run: |
+          git clone "$MW_REPO" mw
+          git -C mw checkout "$MW_COMMIT"
+      - name: Build for iphoneos arm64
+        run: |
+          python3 -m venv venv && venv/bin/pip install -q "cmake==$CMAKE_VERSION"
+          venv/bin/cmake -S mw -B build $MW_OPTS \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_MACOSX_BUNDLE=OFF
+          venv/bin/cmake --build build -j"$(sysctl -n hw.ncpu)"
+      - name: Sign with ldid and package
+        run: |
+          brew install ldid
+          mkdir -p out
+          cp build/bin/milkyway_nbody out/
+          ldid -S out/milkyway_nbody
+          file out/milkyway_nbody
+          otool -L out/milkyway_nbody
+          cp mw/nbody/sample_workunits/for_developers.lua out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nbody-ios-arm64
+          path: out
