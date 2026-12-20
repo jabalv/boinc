@@ -123,6 +123,7 @@ using std::string;
 using std::min;
 
 #ifdef __APPLE__
+#include <TargetConditionals.h>
 #include "sandbox.h"
 #include <IOKit/IOKitLib.h>
 #include <Carbon/Carbon.h>
@@ -139,8 +140,10 @@ extern int compareOSVersionTo(int toMajor, int toMinor);
 #ifdef __cplusplus
 extern "C" {
 #endif
+#if !TARGET_OS_IPHONE
 #include <IOKit/ps/IOPowerSources.h>
 #include <IOKit/ps/IOPSKeys.h>
+#endif
 #ifdef __cplusplus
 }    // extern "C"
 
@@ -209,7 +212,10 @@ int get_timezone() {
 // If you can't figure out, return false
 //
 bool HOST_INFO::host_is_running_on_batteries() {
-#if defined(__APPLE__)
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    // IOPowerSources is not in the iphoneos SDK; battery state is not detected yet
+    return false;
+#elif defined(__APPLE__)
     CFDictionaryRef pSource = NULL;
     CFStringRef psState;
     int i;

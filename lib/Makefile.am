@@ -109,18 +109,21 @@ win_headers = \
     win_util.h \
     wslinfo.h
 else # !OS_WIN32
-if OS_DARWIN_MAC
+if OS_DARWIN
 mac_sources = \
     procinfo_mac.cpp \
-    mac/mac_backtrace.cpp \
     mac/mac_spawn.cpp \
+    mac/mac_branding.cpp
+if OS_DARWIN_MAC
+mac_sources += \
+    mac/mac_backtrace.cpp \
     mac/QBacktrace.c \
     mac/QCrashReport.c \
     mac/QMachOImage.c \
     mac/QMachOImageList.c \
     mac/QSymbols.c \
-    mac/QTaskMemory.c \
-    mac/mac_branding.cpp
+    mac/QTaskMemory.c
+endif
 mac_headers = \
     mac/dyld_gdb.h \
     mac/mac_backtrace.h \
