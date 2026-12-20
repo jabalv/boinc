@@ -237,12 +237,16 @@ extern bool isDualGPUMacBook();
 // loading it at run time to avoid a link error.  For details, please see
 // the comments in the __APPLE__ version of HOST_INFO::users_idle() in
 // client/hostinfo_unix.cpp.
+#if !TARGET_OS_IPHONE
 typedef double (*nxIdleTimeProc)(NXEventHandle handle);
+#endif
 #ifdef __cplusplus
 }	// extern "C"
 #endif
 
+#if !TARGET_OS_IPHONE
 extern NXEventHandle gEventHandle;
+#endif
 #endif
 
 // is the filesystem remote? (Linux only)

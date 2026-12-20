@@ -1364,7 +1364,11 @@ ERROR: fmt development files not found. They are required for the BOINC library.
 dnl -----------------------------------------------------------------------
 
 dnl Heres another way to set up host-specific stuff
+AC_ARG_ENABLE([ios],
+  AS_HELP_STRING([--enable-ios], [cross-build for iOS (iphoneos); skips macOS-only sources]),
+  [enable_ios=${enableval}], [enable_ios=no])
 AM_CONDITIONAL(OS_DARWIN, [echo $host_os | grep '^darwin' > /dev/null])
+AM_CONDITIONAL(OS_DARWIN_MAC, [echo $host_os | grep '^darwin' > /dev/null && test "x${enable_ios}" != xyes])
 if echo $host_os | grep '^darwin' >/dev/null ; then
   if test `uname -r | sed 's/\.//g'` -lt 800 ; then
     AC_DEFINE_UNQUOTED(DARWIN_10_3, [1],[Define to 1 if compiling under OS X 10.3 or earlier])

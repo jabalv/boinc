@@ -75,7 +75,7 @@ jobs:
           CC="xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0" \
           CXX="xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=15.0" \
           CFLAGS="$IOS_FLAGS" CXXFLAGS="$IOS_FLAGS" LDFLAGS="$IOS_LDFLAGS" \
-          ./configure --host=aarch64-apple-darwin --disable-server --enable-client --disable-manager \
+          ./configure --host=aarch64-apple-darwin --enable-ios --disable-server --enable-client --disable-manager \
             --with-libcurl="$PREFIX"
       - name: Build boinc and boinccmd
         run: |

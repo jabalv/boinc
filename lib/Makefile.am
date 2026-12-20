@@ -109,7 +109,7 @@ win_headers = \
     win_util.h \
     wslinfo.h
 else # !OS_WIN32
-if OS_DARWIN
+if OS_DARWIN_MAC
 mac_sources = \
     procinfo_mac.cpp \
     mac/mac_backtrace.cpp \
