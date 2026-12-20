@@ -56,7 +56,7 @@ jobs:
         run: |
           python3 -m venv venv && venv/bin/pip install -q "cmake==$CMAKE_VERSION"
           venv/bin/cmake -S mw -B build $MW_OPTS \
-            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_OSX_SYSROOT=iphoneos \
             -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
             -DCMAKE_MACOSX_BUNDLE=OFF
           venv/bin/cmake --build build -j"$(sysctl -n hw.ncpu)"
