@@ -1303,7 +1303,12 @@ static void get_cpu_info_haiku(HOST_INFO& host) {
 
 #include <net/if.h>
 #include <net/if_dl.h>
+#if TARGET_OS_IPHONE
+// net/route.h is not in the iphoneos SDK; this is its value for RTM_IFINFO
+#define RTM_IFINFO 0xe
+#else
 #include <net/route.h>
+#endif
 
 // detect the network usage totals for the host.
 //
